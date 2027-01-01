@@ -255,7 +255,7 @@ function render(now) {
   gl.clearColor(0, 0, 0, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const zoom = elapsed > 2.4 ? 1 + Math.sin((elapsed - 2.4) * 0.45) * 0.11 : 1;
-  const scale = (W < 600 ? 0.0060 : 0.0065) * zoom;
+  const scale = (W < 600 ? 0.0050 : 0.0065) * zoom;
   gl.uniform1f(uTime, elapsed * 0.68);
   gl.uniform1f(uRotY, rotY); gl.uniform1f(uRotX, rotX);
   gl.uniform1f(uScale, scale); gl.uniform1f(uBurst, burst);

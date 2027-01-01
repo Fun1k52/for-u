@@ -196,17 +196,48 @@ const uRotX = gl.getUniformLocation(prog, "uRotX"), uScale = gl.getUniformLocati
 const uBurst = gl.getUniformLocation(prog, "uBurst"), uAspect = gl.getUniformLocation(prog, "uAspect");
 const uPointSize = gl.getUniformLocation(prog, "uPointSize");
 
-let rotY = 0, rotX = 0.24, targetRotX = 0.24, dragging = false, lastX = 0, lastY = 0, burst = 0;
-window.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
-window.addEventListener("pointermove", (e) => { if (!dragging) return; rotY += (e.clientX - lastX) * 0.009; targetRotX = Math.max(-0.15, Math.min(0.85, targetRotX + (e.clientY - lastY) * 0.006)); lastX = e.clientX; lastY = e.clientY; });
-window.addEventListener("pointerup", () => { dragging = false; });
-window.addEventListener("dblclick", () => { burst = 1; });
+let rotY = 0, targetRotY = 0, velY = 0;
+let rotX = 0.24, targetRotX = 0.24;
+let dragging = false, lastX = 0, lastY = 0, burst = 0;
+
+canvas.style.touchAction = "none";
+
+window.addEventListener("pointerdown", (e) => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  velY = 0;
+});
+
+window.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  velY = dx * 0.0045;
+  targetRotY += velY;
+  targetRotX = Math.max(-0.1, Math.min(0.8, targetRotX + dy * 0.0035));
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+window.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+window.addEventListener("dblclick", () => {
+  burst = 1;
+});
 
 const start = performance.now();
 function render(now) {
   const elapsed = (now - start) / 1000;
-  if (!dragging) rotY += 0.0085;
-  rotX += (targetRotX - rotX) * 0.1; burst *= 0.93;
+  if (!dragging) {
+    velY *= 0.94;
+    targetRotY += velY + 0.0065;
+  }
+  rotY += (targetRotY - rotY) * 0.14;
+  rotX += (targetRotX - rotX) * 0.14;
+  burst *= 0.93;
 
   const flap = Math.sin(elapsed * 14) * 0.65, orbitA = elapsed * 0.9;
   const bx = Math.cos(orbitA) * 42, bz = Math.sin(orbitA) * 42, by = -58 + Math.sin(elapsed * 3) * 5;
@@ -233,4 +264,5 @@ requestAnimationFrame(render);
 </script>
 </body>
 </html>
+
 

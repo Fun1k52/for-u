@@ -200,47 +200,50 @@ let rotY = 0, targetRotY = 0, velY = 0;
 let rotX = 0.24, targetRotX = 0.24;
 let dragging = false, lastX = 0, lastY = 0, burst = 0;
 
-canvas.style.touchAction = "none";
-
-window.addEventListener("pointerdown", (e) => {
-  dragging = true;
-  lastX = e.clientX;
-  lastY = e.clientY;
-  velY = 0;
-});
-
-window.addEventListener("pointermove", (e) => {
+function onStart(x, y) { dragging = true; lastX = x; lastY = y; velY = 0; }
+function onMove(x, y) {
   if (!dragging) return;
-  const dx = e.clientX - lastX;
-  const dy = e.clientY - lastY;
-  velY = dx * 0.0045;
+  const dx = x - lastX, dy = y - lastY;
+  velY = dx * 0.005;
   targetRotY += velY;
-  targetRotX = Math.max(-0.1, Math.min(0.8, targetRotX + dy * 0.0035));
-  lastX = e.clientX;
-  lastY = e.clientY;
-});
+  targetRotX = Math.max(-0.1, Math.min(0.8, targetRotX + dy * 0.004));
+  lastX = x; lastY = y;
+}
+function onEnd() { dragging = false; }
 
-window.addEventListener("pointerup", () => {
-  dragging = false;
-});
+canvas.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  onStart(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+canvas.addEventListener("touchmove", (e) => {
+  e.preventDefault();
+  onMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+canvas.addEventListener("touchend", onEnd);
 
-window.addEventListener("dblclick", () => {
-  burst = 1;
-});
+canvas.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
+window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+window.addEventListener("mouseup", onEnd);
+canvas.addEventListener("dblclick", () => { burst = 1; });
 
-const start = performance.now();
+let startTime = 0, prevTime = 0;
 function render(now) {
-  const elapsed = (now - start) / 1000;
-  if (!dragging) {
-    velY *= 0.94;
-    targetRotY += velY + 0.0065;
-  }
-  rotY += (targetRotY - rotY) * 0.14;
-  rotX += (targetRotX - rotX) * 0.14;
-  burst *= 0.93;
+  if (!startTime) { startTime = now; prevTime = now; }
+  const dt = Math.min(0.05, (now - prevTime) / 1000);
+  prevTime = now;
+  const elapsed = (now - startTime) / 1000;
 
-  const flap = Math.sin(elapsed * 14) * 0.65, orbitA = elapsed * 0.9;
-  const bx = Math.cos(orbitA) * 42, bz = Math.sin(orbitA) * 42, by = -58 + Math.sin(elapsed * 3) * 5;
+  if (!dragging) {
+    velY *= Math.pow(0.04, dt);
+    targetRotY += velY + 0.42 * dt;
+  }
+  const smooth = 1 - Math.pow(0.001, dt);
+  rotY += (targetRotY - rotY) * smooth;
+  rotX += (targetRotX - rotX) * smooth;
+  burst *= Math.pow(0.05, dt);
+
+  const flap = Math.sin(elapsed * 12) * 0.65, orbitA = elapsed * 0.85;
+  const bx = Math.cos(orbitA) * 42, bz = Math.sin(orbitA) * 42, by = -58 + Math.sin(elapsed * 2.8) * 5;
   for (let i = 0; i < bPts.length; i++) {
     const bp = bPts[i], wa = bp.side * flap, base = (staticCount + i) * 10;
     data[base] = bx + bp.wx * Math.cos(wa) * 0.85;
@@ -251,9 +254,10 @@ function render(now) {
 
   gl.clearColor(0, 0, 0, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  const zoom = elapsed > 2.2 ? 1 + Math.sin((elapsed - 2.2) * 0.45) * 0.12 : 1;
+  const zoom = elapsed > 2.4 ? 1 + Math.sin((elapsed - 2.4) * 0.45) * 0.11 : 1;
   const scale = (W < 600 ? 0.0092 : 0.0085) * zoom;
-  gl.uniform1f(uTime, elapsed); gl.uniform1f(uRotY, rotY); gl.uniform1f(uRotX, rotX);
+  gl.uniform1f(uTime, elapsed * 0.68);
+  gl.uniform1f(uRotY, rotY); gl.uniform1f(uRotX, rotX);
   gl.uniform1f(uScale, scale); gl.uniform1f(uBurst, burst);
   gl.uniform1f(uAspect, W / H); gl.uniform1f(uPointSize, (W < 600 ? 4.2 : 5.0) * DPR);
 

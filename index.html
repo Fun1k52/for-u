@@ -8,9 +8,9 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; height: 100vh; width: 100vw; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; user-select: none; }
   canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; image-rendering: pixelated; }
-  .card { position: relative; z-index: 2; width: 92%; max-width: 400px; margin-bottom: 18px; padding: 14px 18px; border-radius: 18px; background: rgba(12, 12, 16, 0.84); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 182, 210, 0.24); text-align: center; opacity: 0; transform: translateY(18px); animation: fadeUp 1.3s ease-out 2.2s forwards; }
+  .card { position: relative; z-index: 2; width: 92%; max-width: 410px; margin-bottom: 18px; padding: 14px 18px; border-radius: 18px; background: rgba(12, 12, 16, 0.86); border: 1px solid rgba(255, 182, 210, 0.24); text-align: center; opacity: 0; transform: translateY(18px); animation: fadeUp 1.3s ease-out 2.2s forwards; }
   .card h1 { font-size: 16px; font-weight: 600; margin-bottom: 5px; color: #ffb7d5; }
-  .card p { font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.9); }
+  .card p { font-size: 12.5px; line-height: 1.44; color: rgba(255, 255, 255, 0.92); }
   .hint { margin-top: 7px; font-size: 11px; color: rgba(255, 255, 255, 0.42); }
   @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
 </style>
@@ -19,29 +19,38 @@
 <canvas id="c"></canvas>
 
 <div class="card">
-  <h1>Спасибо, что ты есть ✨</h1>
-  <p>Хочу тебе сказать огромное спасибо за этот год хоть и плотно общаться мы начали только под его конец, но это не отменяет того что ты мотивируешь меня двигаться дальше и достигать новых высот. Для меня ты наверно сделала за этот год больше, чем любой другой. Надеюсь в новом году наше общение будет только крепнуть и будет создаваться всё больше новых моментов, которые мы сможем вспоминать может со смехом, а может и слезами(от настольгии). Желаю тебе чтобы в новом году всё только улучшалось и жизнь не давала поводов для грусти! Сильно ценю тебя<3 </p>
+  <h1>Спасибо тебе ✨</h1>
+  <p>Хочу сказать тебе огромное спасибо за этот год. Хоть и плотно общаться мы начали только под его конец, но это не отменяет того, что ты мотивируешь меня двигаться дальше и достигать новых высот. Для меня ты, наверное, сделала за этот год больше, чем любой другой. Надеюсь, в новом году наше общение будет только крепнуть и будет создаваться всё больше новых моментов, которые мы сможем вспоминать — может, со смехом, а может, и со слезами (от ностальгии). Желаю тебе, чтобы в новом году всё только улучшалось и жизнь не давала поводов для грусти! Сильно ценю тебя <3</p>
   <div class="hint">Покрути пальцем или нажми дважды ✨</div>
 </div>
 
 <script>
-const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
-let W, H, PIXEL, cols, rows;
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d", { alpha: false });
+let W, H, cols, rows, imgData, buf32;
 function resize() {
   W = window.innerWidth; H = window.innerHeight;
-  PIXEL = W < 600 ? 2 : 3;
-  canvas.width = W; canvas.height = H;
-  cols = Math.ceil(W / PIXEL); rows = Math.ceil(H / PIXEL);
+  const px = W < 600 ? 2 : 3;
+  cols = Math.ceil(W / px); rows = Math.ceil(H / px);
+  canvas.width = cols; canvas.height = rows;
+  imgData = ctx.createImageData(cols, rows);
+  buf32 = new Uint32Array(imgData.data.buffer);
 }
 window.addEventListener("resize", resize); resize();
+
+function hslToAbgr(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
+  return (255 << 24) | (f(4) << 16) | (f(8) << 8) | f(0);
+}
 
 const pts = [];
 function addPt(x, y, z, h, s, l, delay) {
   pts.push({ tx: x, ty: y, tz: z, sx: (Math.random() - 0.5) * 240, sy: (Math.random() - 0.5) * 240, sz: (Math.random() - 0.5) * 240, h, s, l, delay });
 }
 
-for (let iy = 0; iy <= 85; iy++) {
-  const v = iy / 85, y = -28 + v * 93, baseR = 68 * (1 - v) + 15 * v, steps = Math.max(60, Math.round(baseR * 3.5));
+for (let iy = 0; iy <= 52; iy++) {
+  const v = iy / 52, y = -28 + v * 93, baseR = 68 * (1 - v) + 15 * v, steps = Math.max(42, Math.round(baseR * 2.2));
   for (let ia = 0; ia < steps; ia++) {
     const a = (ia / steps) * Math.PI * 2, backLift = Math.sin(a) < 0 ? Math.abs(Math.sin(a)) * 18 * (1 - v) : 0;
     const ruffle = Math.sin(a * 8 + v * 2.5) * 4.5 * (1 - v * 0.65), r = baseR + ruffle;
@@ -49,39 +58,39 @@ for (let iy = 0; iy <= 85; iy++) {
     addPt(Math.cos(a) * r, y - backLift, Math.sin(a) * r, 338, 44, 60 + shade - v * 10, 0.1 + v * 0.3);
   }
 }
-for (let iy = 0; iy <= 32; iy++) {
-  const v = iy / 32, y = 65 + v * 35, baseR = 15 + v * 24, steps = Math.round(baseR * 3.5);
+for (let iy = 0; iy <= 20; iy++) {
+  const v = iy / 20, y = 65 + v * 35, baseR = 15 + v * 24, steps = Math.round(baseR * 2.2);
   for (let ia = 0; ia < steps; ia++) {
     const a = (ia / steps) * Math.PI * 2, r = baseR + Math.sin(a * 8) * 3 * v;
     addPt(Math.cos(a) * r, y, Math.sin(a) * r, 338, 42, 54 + Math.cos(a * 8) * 8 - v * 8, 0.4 + v * 0.2);
   }
 }
-for (let ia = 0; ia < 72; ia++) {
-  const a = (ia / 72) * Math.PI * 2;
-  for (let dy = -3; dy <= 3; dy++) addPt(Math.cos(a) * 16.5, 65 + dy, Math.sin(a) * 16.5, 340, 35, 86, 0.5);
+for (let ia = 0; ia < 48; ia++) {
+  const a = (ia / 48) * Math.PI * 2;
+  for (let dy = -2; dy <= 2; dy++) addPt(Math.cos(a) * 16.5, 65 + dy, Math.sin(a) * 16.5, 340, 35, 86, 0.5);
 }
 for (const side of [-1, 1]) {
-  for (let u = 0; u <= 24; u++) {
-    const t = u / 24, loopR = Math.sin(t * Math.PI) * 14, bx = side * (5 + t * 18);
-    for (let k = -8; k <= 8; k++) { const kv = k / 8; addPt(bx, 63 + kv * loopR * 0.65, 17 + Math.sin(t * Math.PI) * 5 - Math.abs(kv) * 2, 340, 32, 88 - Math.abs(kv) * 14, 0.55); }
+  for (let u = 0; u <= 16; u++) {
+    const t = u / 16, loopR = Math.sin(t * Math.PI) * 14, bx = side * (5 + t * 18);
+    for (let k = -5; k <= 5; k++) { const kv = k / 5; addPt(bx, 63 + kv * loopR * 0.65, 17 + Math.sin(t * Math.PI) * 5 - Math.abs(kv) * 2, 340, 32, 88 - Math.abs(kv) * 14, 0.55); }
   }
-  for (let l = 0; l <= 20; l++) {
-    const t = l / 20;
-    for (let w = -2; w <= 2; w++) addPt(side * (4 + t * 12) + w, 67 + t * 22, 17.5 + t * 3, 340, 32, 82 - t * 12, 0.6);
+  for (let l = 0; l <= 14; l++) {
+    const t = l / 14;
+    for (let w = -1; w <= 1; w++) addPt(side * (4 + t * 12) + w, 67 + t * 22, 17.5 + t * 3, 340, 32, 82 - t * 12, 0.6);
   }
 }
-for (let i = 0; i < 22; i++) {
-  const a = (i / 22) * Math.PI * 2 + 0.15, dist = 42 + (i % 3) * 10, lx = Math.cos(a) * dist, lz = Math.sin(a) * dist, ly = -26 - (i % 2) * 5;
-  for (let r = 0; r <= 14; r++) {
-    const t = r / 14, width = Math.sin(t * Math.PI) * 9.5;
-    for (let w = -width; w <= width; w += 1.2) addPt(lx + Math.cos(a) * t * 20 - Math.sin(a) * w, ly - Math.sin(t * Math.PI) * 6 + t * 4, lz + Math.sin(a) * t * 20 + Math.cos(a) * w, 120 + (i % 3) * 8, 52, 26 + t * 18, 0.65);
+for (let i = 0; i < 18; i++) {
+  const a = (i / 18) * Math.PI * 2 + 0.15, dist = 42 + (i % 3) * 10, lx = Math.cos(a) * dist, lz = Math.sin(a) * dist, ly = -26 - (i % 2) * 5;
+  for (let r = 0; r <= 10; r++) {
+    const t = r / 10, width = Math.sin(t * Math.PI) * 9.5;
+    for (let w = -width; w <= width; w += 2) addPt(lx + Math.cos(a) * t * 20 - Math.sin(a) * w, ly - Math.sin(t * Math.PI) * 6 + t * 4, lz + Math.sin(a) * t * 20 + Math.cos(a) * w, 120 + (i % 3) * 8, 52, 26 + t * 18, 0.65);
   }
 }
 function buildRose(cx, cy, cz, scale, hueBase, delay) {
-  for (let i = 0; i <= 150; i++) {
-    const t = i / 150, theta = t * 4.2 * Math.PI * 2, r = (2 + t * 17) * scale, hMax = (13 - t * 4) * scale;
-    for (let ih = 0; ih <= 8; ih++) {
-      const hv = ih / 8, curR = r + hv * (2.5 + t * 4) * scale;
+  for (let i = 0; i <= 95; i++) {
+    const t = i / 95, theta = t * 4.2 * Math.PI * 2, r = (2 + t * 17) * scale, hMax = (13 - t * 4) * scale;
+    for (let ih = 0; ih <= 5; ih++) {
+      const hv = ih / 5, curR = r + hv * (2.5 + t * 4) * scale;
       addPt(cx + Math.cos(theta) * curR, cy - hv * hMax + t * 3.5 * scale, cz + Math.sin(theta) * curR, hueBase + t * 8, 56, Math.min(90, 34 + hv * 36 + t * 14), delay + t * 0.25);
     }
   }
@@ -89,8 +98,8 @@ function buildRose(cx, cy, cz, scale, hueBase, delay) {
 function buildLily(cx, cy, cz, scale, tiltX, tiltZ, delay) {
   for (let p = 0; p < 6; p++) {
     const baseA = (p / 6) * Math.PI * 2 + 0.3;
-    for (let ir = 1; ir <= 18; ir++) {
-      const t = ir / 18, prof = Math.sin(Math.pow(t, 0.7) * Math.PI), halfW = prof * 0.44, wSteps = Math.max(4, Math.round(15 * prof));
+    for (let ir = 1; ir <= 12; ir++) {
+      const t = ir / 12, prof = Math.sin(Math.pow(t, 0.7) * Math.PI), halfW = prof * 0.44, wSteps = Math.max(3, Math.round(10 * prof));
       for (let iw = 0; iw <= wSteps; iw++) {
         const s = (iw / wSteps) * 2 - 1, a = baseA + s * halfW, r = t * 25 * scale, arch = Math.sin(t * Math.PI) * 8 * scale - Math.pow(t, 2.2) * 7 * scale;
         const lx = Math.cos(a) * r, lz = Math.sin(a) * r;
@@ -101,7 +110,7 @@ function buildLily(cx, cy, cz, scale, tiltX, tiltZ, delay) {
   }
   for (let st = 0; st < 5; st++) {
     const sa = (st / 5) * Math.PI * 2;
-    for (let h = 0; h <= 6; h++) { const ht = h / 6; addPt(cx + Math.cos(sa) * ht * 5 * scale, cy - ht * 10 * scale, cz + Math.sin(sa) * ht * 5 * scale, ht > 0.75 ? 35 : 85, 85, ht > 0.75 ? 55 : 75, delay + 0.2); }
+    for (let h = 0; h <= 4; h++) { const ht = h / 4; addPt(cx + Math.cos(sa) * ht * 5 * scale, cy - ht * 10 * scale, cz + Math.sin(sa) * ht * 5 * scale, ht > 0.75 ? 35 : 85, 85, ht > 0.75 ? 55 : 75, delay + 0.2); }
   }
 }
 buildLily(0, -38, 4, 1.15, 0.04, 0.1, 0.8); buildLily(-22, -34, 14, 1.0, -0.22, 0.16, 0.9);
@@ -110,10 +119,10 @@ buildLily(24, -33, 12, 1.02, 0.22, 0.14, 0.95); buildLily(3, -36, -20, 1.05, 0.0
 
 const bPts = [];
 for (const side of [-1, 1]) {
-  for (let u = 0; u <= 14; u++) {
-    const t = u / 14;
-    for (let v = -10; v <= 10; v++) {
-      const vn = v / 10, span = Math.sin(t * Math.PI) * (vn < 0 ? 15 : 11), wx = side * (1 + Math.abs(vn) * span), wy = vn * 10 - t * 3;
+  for (let u = 0; u <= 10; u++) {
+    const t = u / 10;
+    for (let v = -8; v <= 8; v++) {
+      const vn = v / 8, span = Math.sin(t * Math.PI) * (vn < 0 ? 15 : 11), wx = side * (1 + Math.abs(vn) * span), wy = vn * 10 - t * 3;
       if (Math.hypot(wx / 15, wy / 11) <= 1.05) { const isEdge = Math.hypot(wx / 15, wy / 11) > 0.86; bPts.push({ side, wx, wy, h: isEdge ? 225 : 206, s: 92, l: isEdge ? 22 : 52 + t * 25 }); }
     }
   }
@@ -128,57 +137,53 @@ window.addEventListener("dblclick", () => { burst = 1; });
 const start = performance.now();
 function render(now) {
   const elapsed = (now - start) / 1000;
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  buf32.fill(0xFF000000);
   if (!dragging) rotY += 0.0085;
   rotX += (targetRotX - rotX) * 0.1; burst *= 0.93;
 
   const zoomWave = elapsed > 2.2 ? 1 + Math.sin((elapsed - 2.2) * 0.45) * 0.12 : 1;
-  const baseScale = (W < 600 ? W / 195 : Math.min(W, H) / 260) * zoomWave;
-  const cx = Math.floor(cols / 2), cy = Math.floor(rows * 0.38), fov = 360 / PIXEL;
+  const baseScale = (W < 600 ? cols / 98 : Math.min(cols, rows) / 88) * zoomWave;
+  const cx = cols >> 1, cy = (rows * 0.34) | 0, fov = 140;
   const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
-  const total = cols * rows, zBuf = new Float32Array(total).fill(1e9), colBuf = new Array(total);
+  const zBuf = new Float32Array(cols * rows);
+  zBuf.fill(1e9);
+
   function plot3D(x0, y0, z0, h, s, l) {
     const x1 = x0 * cosY - z0 * sinY, z1 = z0 * cosY + x0 * sinY;
     const y2 = y0 * cosX - z1 * sinX, z2 = z1 * cosX + y0 * sinX;
-    const persp = fov / (fov + (z2 + 140) / PIXEL);
-    const gx = Math.round(cx + (x1 / PIXEL) * persp), gy = Math.round(cy + (y2 / PIXEL) * persp);
+    const persp = fov / (fov + z2 + 65);
+    const gx = (cx + x1 * persp) | 0, gy = (cy + y2 * persp) | 0;
     if (gx >= 1 && gx < cols - 2 && gy >= 1 && gy < rows - 2) {
-      const shade = Math.max(0.55, Math.min(1.18, (150 - z2) / 165));
-      const color = `hsl(${h}, ${s}%, ${Math.min(95, Math.round((l * shade) / 5) * 5)}%)`;
+      const shade = Math.max(0.55, Math.min(1.18, (80 - z2) / 90));
+      const c32 = hslToAbgr(h, s, Math.min(95, (l * shade) | 0));
       for (let dy = 0; dy <= 1; dy++) {
+        const rowIdx = (gy + dy) * cols + gx;
         for (let dx = 0; dx <= 1; dx++) {
-          const idx = (gy + dy) * cols + (gx + dx), zOff = z2 + (dx + dy) * 1.5;
-          if (zOff < zBuf[idx]) { zBuf[idx] = zOff; colBuf[idx] = color; }
+          const idx = rowIdx + dx, zOff = z2 + dx + dy;
+          if (zOff < zBuf[idx]) { zBuf[idx] = zOff; buf32[idx] = c32; }
         }
       }
     }
   }
 
   for (let i = 0; i < pts.length; i++) {
-    const p = pts[i], prog = Math.max(0, Math.min(1, (elapsed - p.delay) / 1.3));
+    const p = pts[i], prog = (elapsed - p.delay) / 1.3;
     if (prog <= 0) continue;
-    const ease = 1 - Math.pow(1 - prog, 3), exp = 1 + burst * 0.9;
+    const t = prog > 1 ? 1 : prog, ease = 1 - (1 - t) * (1 - t) * (1 - t), exp = 1 + burst * 0.9;
     plot3D((p.sx + (p.tx - p.sx) * ease) * baseScale * exp, (p.sy + (p.ty - p.sy) * ease) * baseScale * exp, (p.sz + (p.tz - p.sz) * ease) * baseScale * exp, p.h, p.s, p.l);
   }
 
   if (elapsed > 0.6) {
     const bProg = Math.min(1, (elapsed - 0.6) / 1.2), flap = Math.sin(elapsed * 14) * 0.65, orbitA = elapsed * 0.9;
-    const bx = Math.cos(orbitA) * 38 * baseScale, bz = Math.sin(orbitA) * 38 * baseScale, by = (-56 + Math.sin(elapsed * 3) * 5) * baseScale * bProg;
+    const bx = Math.cos(orbitA) * 19 * baseScale, bz = Math.sin(orbitA) * 19 * baseScale, by = (-28 + Math.sin(elapsed * 3) * 2.5) * baseScale * bProg;
     for (let i = 0; i < bPts.length; i++) {
       const bp = bPts[i], wa = bp.side * flap;
-      plot3D(bx + bp.wx * Math.cos(wa) * baseScale * 0.85, by + bp.wy * baseScale * 0.85, bz + Math.abs(bp.wx) * Math.sin(wa) * baseScale * 0.85, bp.h, bp.s, bp.l);
+      plot3D(bx + bp.wx * Math.cos(wa) * baseScale * 0.42, by + bp.wy * baseScale * 0.42, bz + Math.abs(bp.wx) * Math.sin(wa) * baseScale * 0.42, bp.h, bp.s, bp.l);
     }
   }
 
-  const pSize = PIXEL - 0.2;
-  for (let y = 0; y < rows; y++) {
-    const rOff = y * cols, py = y * PIXEL;
-    for (let x = 0; x < cols; x++) {
-      const c = colBuf[rOff + x];
-      if (c) { ctx.fillStyle = c; ctx.fillRect(x * PIXEL, py, pSize, pSize); }
-    }
-  }
+  ctx.putImageData(imgData, 0, 0);
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);

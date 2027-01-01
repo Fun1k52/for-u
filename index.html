@@ -254,7 +254,7 @@ function render(now) {
 
   gl.clearColor(0, 0, 0, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  const scale = (H > W || W < 768) ? 0.0082 : 0.0085;
+  const scale = (H > W || W < 768) ? 0.0068 : 0.0085;
   gl.uniform1f(uTime, elapsed * 0.68);
   gl.uniform1f(uRotY, rotY); gl.uniform1f(uRotX, rotX);
   gl.uniform1f(uScale, scale); gl.uniform1f(uBurst, burst);

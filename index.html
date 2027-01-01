@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Букет для тебя ✨</title>
+<title>Букет ✨</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; height: 100vh; width: 100vw; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; user-select: none; }
@@ -255,7 +255,8 @@ function render(now) {
   gl.clearColor(0, 0, 0, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const zoom = elapsed > 2.4 ? 1 + Math.sin((elapsed - 2.4) * 0.45) * 0.11 : 1;
-  const scale = (W < 600 ? 0.0092 : 0.0085) * zoom;
+  const isMobile = H > W || W < 768;
+  const scale = (isMobile ? 0.0135 : 0.0085) * zoom;
   gl.uniform1f(uTime, elapsed * 0.68);
   gl.uniform1f(uRotY, rotY); gl.uniform1f(uRotX, rotX);
   gl.uniform1f(uScale, scale); gl.uniform1f(uBurst, burst);

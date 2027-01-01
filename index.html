@@ -8,10 +8,10 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; height: 100vh; width: 100vw; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; user-select: none; }
   canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; image-rendering: pixelated; }
-  .card { position: relative; z-index: 2; width: 90%; max-width: 410px; margin-bottom: 22px; padding: 16px 20px; border-radius: 18px; background: rgba(12, 12, 16, 0.84); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 182, 210, 0.24); text-align: center; opacity: 0; transform: translateY(18px); animation: fadeUp 1.3s ease-out 2.2s forwards; }
-  .card h1 { font-size: 17px; font-weight: 600; margin-bottom: 6px; color: #ffb7d5; }
-  .card p { font-size: 13.5px; line-height: 1.48; color: rgba(255, 255, 255, 0.9); }
-  .hint { margin-top: 8px; font-size: 11px; color: rgba(255, 255, 255, 0.42); }
+  .card { position: relative; z-index: 2; width: 92%; max-width: 400px; margin-bottom: 18px; padding: 14px 18px; border-radius: 18px; background: rgba(12, 12, 16, 0.84); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 182, 210, 0.24); text-align: center; opacity: 0; transform: translateY(18px); animation: fadeUp 1.3s ease-out 2.2s forwards; }
+  .card h1 { font-size: 16px; font-weight: 600; margin-bottom: 5px; color: #ffb7d5; }
+  .card p { font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.9); }
+  .hint { margin-top: 7px; font-size: 11px; color: rgba(255, 255, 255, 0.42); }
   @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
@@ -20,14 +20,19 @@
 
 <div class="card">
   <h1>Спасибо, что ты есть ✨</h1>
-  <p>Хочу тебе сказать огромное спасибо за этот год хоть и плотно общаться мы начали только под его конец, но это не отменяет того что ты мотивируешь меня двигаться дальше и достигать новых высот. Для меня ты наверно сделала за этот год больше, чем любой другой. Надеюсь в новом году наше общение будет только крепнуть и будет создаваться все больше новых моментов, которые мы сможем вспоминать может со смехом, а может и слезами(от настольгии). Желаю тебе чтобы в новом году всё только улучшалось и жизнь не давала поводов для грусти! Сильно ценю тебя<3</p>
+  <p>Хочу тебе сказать огромное спасибо за этот год хоть и плотно общаться мы начали только под его конец, но это не отменяет того что ты мотивируешь меня двигаться дальше и достигать новых высот. Для меня ты наверно сделала за этот год больше, чем любой другой. Надеюсь в новом году наше общение будет только крепнуть и будет создаваться всё больше новых моментов, которые мы сможем вспоминать может со смехом, а может и слезами(от настольгии). Желаю тебе чтобы в новом году всё только улучшалось и жизнь не давала поводов для грусти! Сильно ценю тебя<3 </p>
   <div class="hint">Покрути пальцем или нажми дважды ✨</div>
 </div>
 
 <script>
-const canvas = document.getElementById("c"), ctx = canvas.getContext("2d"), PIXEL = 4;
-let W, H, cols, rows;
-function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; cols = Math.ceil(W / PIXEL); rows = Math.ceil(H / PIXEL); }
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+let W, H, PIXEL, cols, rows;
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  PIXEL = W < 600 ? 2 : 3;
+  canvas.width = W; canvas.height = H;
+  cols = Math.ceil(W / PIXEL); rows = Math.ceil(H / PIXEL);
+}
 window.addEventListener("resize", resize); resize();
 
 const pts = [];
@@ -35,9 +40,8 @@ function addPt(x, y, z, h, s, l, delay) {
   pts.push({ tx: x, ty: y, tz: z, sx: (Math.random() - 0.5) * 240, sy: (Math.random() - 0.5) * 240, sz: (Math.random() - 0.5) * 240, h, s, l, delay });
 }
 
-// 1. Плотная розовая упаковка (подогнана вплотную под шапку цветов)
 for (let iy = 0; iy <= 85; iy++) {
-  const v = iy / 85, y = -28 + v * 93, baseR = 68 * (1 - v) + 15 * v, steps = Math.max(55, Math.round(baseR * 3.2));
+  const v = iy / 85, y = -28 + v * 93, baseR = 68 * (1 - v) + 15 * v, steps = Math.max(60, Math.round(baseR * 3.5));
   for (let ia = 0; ia < steps; ia++) {
     const a = (ia / steps) * Math.PI * 2, backLift = Math.sin(a) < 0 ? Math.abs(Math.sin(a)) * 18 * (1 - v) : 0;
     const ruffle = Math.sin(a * 8 + v * 2.5) * 4.5 * (1 - v * 0.65), r = baseR + ruffle;
@@ -46,14 +50,12 @@ for (let iy = 0; iy <= 85; iy++) {
   }
 }
 for (let iy = 0; iy <= 32; iy++) {
-  const v = iy / 32, y = 65 + v * 35, baseR = 15 + v * 24, steps = Math.round(baseR * 3.2);
+  const v = iy / 32, y = 65 + v * 35, baseR = 15 + v * 24, steps = Math.round(baseR * 3.5);
   for (let ia = 0; ia < steps; ia++) {
     const a = (ia / steps) * Math.PI * 2, r = baseR + Math.sin(a * 8) * 3 * v;
     addPt(Math.cos(a) * r, y, Math.sin(a) * r, 338, 42, 54 + Math.cos(a * 8) * 8 - v * 8, 0.4 + v * 0.2);
   }
 }
-
-// 2. Атласный бантик
 for (let ia = 0; ia < 72; ia++) {
   const a = (ia / 72) * Math.PI * 2;
   for (let dy = -3; dy <= 3; dy++) addPt(Math.cos(a) * 16.5, 65 + dy, Math.sin(a) * 16.5, 340, 35, 86, 0.5);
@@ -68,18 +70,13 @@ for (const side of [-1, 1]) {
     for (let w = -2; w <= 2; w++) addPt(side * (4 + t * 12) + w, 67 + t * 22, 17.5 + t * 3, 340, 32, 82 - t * 12, 0.6);
   }
 }
-
-// 3. Зелень по краям (соединяет цветы с краем упаковки)
 for (let i = 0; i < 22; i++) {
-  const a = (i / 22) * Math.PI * 2 + 0.15, dist = 42 + (i % 3) * 10;
-  const lx = Math.cos(a) * dist, lz = Math.sin(a) * dist, ly = -26 - (i % 2) * 5;
+  const a = (i / 22) * Math.PI * 2 + 0.15, dist = 42 + (i % 3) * 10, lx = Math.cos(a) * dist, lz = Math.sin(a) * dist, ly = -26 - (i % 2) * 5;
   for (let r = 0; r <= 14; r++) {
     const t = r / 14, width = Math.sin(t * Math.PI) * 9.5;
     for (let w = -width; w <= width; w += 1.2) addPt(lx + Math.cos(a) * t * 20 - Math.sin(a) * w, ly - Math.sin(t * Math.PI) * 6 + t * 4, lz + Math.sin(a) * t * 20 + Math.cos(a) * w, 120 + (i % 3) * 8, 52, 26 + t * 18, 0.65);
   }
 }
-
-// 4. Розы и лилии (плотная шапка, перекрывающая горловину)
 function buildRose(cx, cy, cz, scale, hueBase, delay) {
   for (let i = 0; i <= 150; i++) {
     const t = i / 150, theta = t * 4.2 * Math.PI * 2, r = (2 + t * 17) * scale, hMax = (13 - t * 4) * scale;
@@ -89,7 +86,6 @@ function buildRose(cx, cy, cz, scale, hueBase, delay) {
     }
   }
 }
-
 function buildLily(cx, cy, cz, scale, tiltX, tiltZ, delay) {
   for (let p = 0; p < 6; p++) {
     const baseA = (p / 6) * Math.PI * 2 + 0.3;
@@ -108,7 +104,6 @@ function buildLily(cx, cy, cz, scale, tiltX, tiltZ, delay) {
     for (let h = 0; h <= 6; h++) { const ht = h / 6; addPt(cx + Math.cos(sa) * ht * 5 * scale, cy - ht * 10 * scale, cz + Math.sin(sa) * ht * 5 * scale, ht > 0.75 ? 35 : 85, 85, ht > 0.75 ? 55 : 75, delay + 0.2); }
   }
 }
-
 buildLily(0, -38, 4, 1.15, 0.04, 0.1, 0.8); buildLily(-22, -34, 14, 1.0, -0.22, 0.16, 0.9);
 buildLily(24, -33, 12, 1.02, 0.22, 0.14, 0.95); buildLily(3, -36, -20, 1.05, 0.0, -0.22, 1.0);
 [[-40, -28, 10, 0.95, 342], [40, -28, 8, 0.95, 338], [-30, -30, -18, 0.95, 345], [32, -29, -16, 0.95, 340], [0, -27, 32, 0.95, 336], [-20, -26, 34, 0.9, 344], [21, -26, 32, 0.9, 339], [-48, -25, -6, 0.9, 340], [48, -25, -5, 0.9, 345], [-15, -33, -36, 0.9, 338], [16, -33, -34, 0.9, 343], [0, -26, -44, 0.88, 340]].forEach((rp, idx) => buildRose(rp[0], rp[1], rp[2], rp[3], rp[4], 0.7 + idx * 0.03));
@@ -119,10 +114,7 @@ for (const side of [-1, 1]) {
     const t = u / 14;
     for (let v = -10; v <= 10; v++) {
       const vn = v / 10, span = Math.sin(t * Math.PI) * (vn < 0 ? 15 : 11), wx = side * (1 + Math.abs(vn) * span), wy = vn * 10 - t * 3;
-      if (Math.hypot(wx / 15, wy / 11) <= 1.05) {
-        const isEdge = Math.hypot(wx / 15, wy / 11) > 0.86;
-        bPts.push({ side, wx, wy, h: isEdge ? 225 : 206, s: 92, l: isEdge ? 22 : 52 + t * 25 });
-      }
+      if (Math.hypot(wx / 15, wy / 11) <= 1.05) { const isEdge = Math.hypot(wx / 15, wy / 11) > 0.86; bPts.push({ side, wx, wy, h: isEdge ? 225 : 206, s: 92, l: isEdge ? 22 : 52 + t * 25 }); }
     }
   }
 }
@@ -141,8 +133,8 @@ function render(now) {
   rotX += (targetRotX - rotX) * 0.1; burst *= 0.93;
 
   const zoomWave = elapsed > 2.2 ? 1 + Math.sin((elapsed - 2.2) * 0.45) * 0.12 : 1;
-  const baseScale = (Math.min(W, H) / 260) * zoomWave;
-  const cx = Math.floor(cols / 2), cy = Math.floor(rows * 0.42), fov = 360 / PIXEL;
+  const baseScale = (W < 600 ? W / 195 : Math.min(W, H) / 260) * zoomWave;
+  const cx = Math.floor(cols / 2), cy = Math.floor(rows * 0.38), fov = 360 / PIXEL;
   const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
   const total = cols * rows, zBuf = new Float32Array(total).fill(1e9), colBuf = new Array(total);
@@ -154,7 +146,6 @@ function render(now) {
     if (gx >= 1 && gx < cols - 2 && gy >= 1 && gy < rows - 2) {
       const shade = Math.max(0.55, Math.min(1.18, (150 - z2) / 165));
       const color = `hsl(${h}, ${s}%, ${Math.min(95, Math.round((l * shade) / 5) * 5)}%)`;
-      // Сплошной 2x2 пиксельный штамп убирает все дыры и полосы
       for (let dy = 0; dy <= 1; dy++) {
         for (let dx = 0; dx <= 1; dx++) {
           const idx = (gy + dy) * cols + (gx + dx), zOff = z2 + (dx + dy) * 1.5;
@@ -180,7 +171,7 @@ function render(now) {
     }
   }
 
-  const pSize = PIXEL - 0.3;
+  const pSize = PIXEL - 0.2;
   for (let y = 0; y < rows; y++) {
     const rOff = y * cols, py = y * PIXEL;
     for (let x = 0; x < cols; x++) {

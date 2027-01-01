@@ -26,14 +26,15 @@
 
 <script>
 const canvas = document.getElementById("c"), ctx = canvas.getContext("2d", { alpha: false });
-let W, H, cols, rows, imgData, buf32;
+let W, H, cols, rows, imgData, buf32, zBuf;
 function resize() {
   W = window.innerWidth; H = window.innerHeight;
-  const px = W < 600 ? 2 : 3;
+  const px = W < 600 ? 3 : 3;
   cols = Math.ceil(W / px); rows = Math.ceil(H / px);
   canvas.width = cols; canvas.height = rows;
   imgData = ctx.createImageData(cols, rows);
   buf32 = new Uint32Array(imgData.data.buffer);
+  zBuf = new Float32Array(cols * rows);
 }
 window.addEventListener("resize", resize); resize();
 
@@ -46,11 +47,13 @@ function hslToAbgr(h, s, l) {
 
 const pts = [];
 function addPt(x, y, z, h, s, l, delay) {
-  pts.push({ tx: x, ty: y, tz: z, sx: (Math.random() - 0.5) * 240, sy: (Math.random() - 0.5) * 240, sz: (Math.random() - 0.5) * 240, h, s, l, delay });
+  const cFront = hslToAbgr(h, s, Math.min(95, l));
+  const cBack = hslToAbgr(h, s, Math.max(15, (l * 0.72) | 0));
+  pts.push({ tx: x, ty: y, tz: z, sx: (Math.random() - 0.5) * 240, sy: (Math.random() - 0.5) * 240, sz: (Math.random() - 0.5) * 240, cFront, cBack, delay });
 }
 
-for (let iy = 0; iy <= 52; iy++) {
-  const v = iy / 52, y = -28 + v * 93, baseR = 68 * (1 - v) + 15 * v, steps = Math.max(42, Math.round(baseR * 2.2));
+for (let iy = 0; iy <= 44; iy++) {
+  const v = iy / 44, y = -28 + v * 93, baseR = 68 * (1 - v) + 15 * v, steps = Math.max(36, Math.round(baseR * 1.9));
   for (let ia = 0; ia < steps; ia++) {
     const a = (ia / steps) * Math.PI * 2, backLift = Math.sin(a) < 0 ? Math.abs(Math.sin(a)) * 18 * (1 - v) : 0;
     const ruffle = Math.sin(a * 8 + v * 2.5) * 4.5 * (1 - v * 0.65), r = baseR + ruffle;
@@ -58,39 +61,39 @@ for (let iy = 0; iy <= 52; iy++) {
     addPt(Math.cos(a) * r, y - backLift, Math.sin(a) * r, 338, 44, 60 + shade - v * 10, 0.1 + v * 0.3);
   }
 }
-for (let iy = 0; iy <= 20; iy++) {
-  const v = iy / 20, y = 65 + v * 35, baseR = 15 + v * 24, steps = Math.round(baseR * 2.2);
+for (let iy = 0; iy <= 16; iy++) {
+  const v = iy / 16, y = 65 + v * 35, baseR = 15 + v * 24, steps = Math.round(baseR * 1.9);
   for (let ia = 0; ia < steps; ia++) {
     const a = (ia / steps) * Math.PI * 2, r = baseR + Math.sin(a * 8) * 3 * v;
     addPt(Math.cos(a) * r, y, Math.sin(a) * r, 338, 42, 54 + Math.cos(a * 8) * 8 - v * 8, 0.4 + v * 0.2);
   }
 }
-for (let ia = 0; ia < 48; ia++) {
-  const a = (ia / 48) * Math.PI * 2;
+for (let ia = 0; ia < 40; ia++) {
+  const a = (ia / 40) * Math.PI * 2;
   for (let dy = -2; dy <= 2; dy++) addPt(Math.cos(a) * 16.5, 65 + dy, Math.sin(a) * 16.5, 340, 35, 86, 0.5);
 }
 for (const side of [-1, 1]) {
-  for (let u = 0; u <= 16; u++) {
-    const t = u / 16, loopR = Math.sin(t * Math.PI) * 14, bx = side * (5 + t * 18);
-    for (let k = -5; k <= 5; k++) { const kv = k / 5; addPt(bx, 63 + kv * loopR * 0.65, 17 + Math.sin(t * Math.PI) * 5 - Math.abs(kv) * 2, 340, 32, 88 - Math.abs(kv) * 14, 0.55); }
+  for (let u = 0; u <= 14; u++) {
+    const t = u / 14, loopR = Math.sin(t * Math.PI) * 14, bx = side * (5 + t * 18);
+    for (let k = -4; k <= 4; k++) { const kv = k / 4; addPt(bx, 63 + kv * loopR * 0.65, 17 + Math.sin(t * Math.PI) * 5 - Math.abs(kv) * 2, 340, 32, 88 - Math.abs(kv) * 14, 0.55); }
   }
-  for (let l = 0; l <= 14; l++) {
-    const t = l / 14;
+  for (let l = 0; l <= 12; l++) {
+    const t = l / 12;
     for (let w = -1; w <= 1; w++) addPt(side * (4 + t * 12) + w, 67 + t * 22, 17.5 + t * 3, 340, 32, 82 - t * 12, 0.6);
   }
 }
-for (let i = 0; i < 18; i++) {
-  const a = (i / 18) * Math.PI * 2 + 0.15, dist = 42 + (i % 3) * 10, lx = Math.cos(a) * dist, lz = Math.sin(a) * dist, ly = -26 - (i % 2) * 5;
-  for (let r = 0; r <= 10; r++) {
-    const t = r / 10, width = Math.sin(t * Math.PI) * 9.5;
-    for (let w = -width; w <= width; w += 2) addPt(lx + Math.cos(a) * t * 20 - Math.sin(a) * w, ly - Math.sin(t * Math.PI) * 6 + t * 4, lz + Math.sin(a) * t * 20 + Math.cos(a) * w, 120 + (i % 3) * 8, 52, 26 + t * 18, 0.65);
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * Math.PI * 2 + 0.15, dist = 42 + (i % 3) * 10, lx = Math.cos(a) * dist, lz = Math.sin(a) * dist, ly = -26 - (i % 2) * 5;
+  for (let r = 0; r <= 9; r++) {
+    const t = r / 9, width = Math.sin(t * Math.PI) * 9.5;
+    for (let w = -width; w <= width; w += 2.2) addPt(lx + Math.cos(a) * t * 20 - Math.sin(a) * w, ly - Math.sin(t * Math.PI) * 6 + t * 4, lz + Math.sin(a) * t * 20 + Math.cos(a) * w, 120 + (i % 3) * 8, 52, 26 + t * 18, 0.65);
   }
 }
 function buildRose(cx, cy, cz, scale, hueBase, delay) {
-  for (let i = 0; i <= 95; i++) {
-    const t = i / 95, theta = t * 4.2 * Math.PI * 2, r = (2 + t * 17) * scale, hMax = (13 - t * 4) * scale;
-    for (let ih = 0; ih <= 5; ih++) {
-      const hv = ih / 5, curR = r + hv * (2.5 + t * 4) * scale;
+  for (let i = 0; i <= 80; i++) {
+    const t = i / 80, theta = t * 4.2 * Math.PI * 2, r = (2 + t * 17) * scale, hMax = (13 - t * 4) * scale;
+    for (let ih = 0; ih <= 4; ih++) {
+      const hv = ih / 4, curR = r + hv * (2.5 + t * 4) * scale;
       addPt(cx + Math.cos(theta) * curR, cy - hv * hMax + t * 3.5 * scale, cz + Math.sin(theta) * curR, hueBase + t * 8, 56, Math.min(90, 34 + hv * 36 + t * 14), delay + t * 0.25);
     }
   }
@@ -98,8 +101,8 @@ function buildRose(cx, cy, cz, scale, hueBase, delay) {
 function buildLily(cx, cy, cz, scale, tiltX, tiltZ, delay) {
   for (let p = 0; p < 6; p++) {
     const baseA = (p / 6) * Math.PI * 2 + 0.3;
-    for (let ir = 1; ir <= 12; ir++) {
-      const t = ir / 12, prof = Math.sin(Math.pow(t, 0.7) * Math.PI), halfW = prof * 0.44, wSteps = Math.max(3, Math.round(10 * prof));
+    for (let ir = 1; ir <= 11; ir++) {
+      const t = ir / 11, prof = Math.sin(Math.pow(t, 0.7) * Math.PI), halfW = prof * 0.44, wSteps = Math.max(3, Math.round(9 * prof));
       for (let iw = 0; iw <= wSteps; iw++) {
         const s = (iw / wSteps) * 2 - 1, a = baseA + s * halfW, r = t * 25 * scale, arch = Math.sin(t * Math.PI) * 8 * scale - Math.pow(t, 2.2) * 7 * scale;
         const lx = Math.cos(a) * r, lz = Math.sin(a) * r;
@@ -119,11 +122,11 @@ buildLily(24, -33, 12, 1.02, 0.22, 0.14, 0.95); buildLily(3, -36, -20, 1.05, 0.0
 
 const bPts = [];
 for (const side of [-1, 1]) {
-  for (let u = 0; u <= 10; u++) {
-    const t = u / 10;
-    for (let v = -8; v <= 8; v++) {
-      const vn = v / 8, span = Math.sin(t * Math.PI) * (vn < 0 ? 15 : 11), wx = side * (1 + Math.abs(vn) * span), wy = vn * 10 - t * 3;
-      if (Math.hypot(wx / 15, wy / 11) <= 1.05) { const isEdge = Math.hypot(wx / 15, wy / 11) > 0.86; bPts.push({ side, wx, wy, h: isEdge ? 225 : 206, s: 92, l: isEdge ? 22 : 52 + t * 25 }); }
+  for (let u = 0; u <= 9; u++) {
+    const t = u / 9;
+    for (let v = -7; v <= 7; v++) {
+      const vn = v / 7, span = Math.sin(t * Math.PI) * (vn < 0 ? 15 : 11), wx = side * (1 + Math.abs(vn) * span), wy = vn * 10 - t * 3;
+      if (Math.hypot(wx / 15, wy / 11) <= 1.05) { const isEdge = Math.hypot(wx / 15, wy / 11) > 0.86; bPts.push({ side, wx, wy, c32: hslToAbgr(isEdge ? 225 : 206, 92, isEdge ? 22 : 52 + t * 25) }); }
     }
   }
 }
@@ -138,32 +141,26 @@ const start = performance.now();
 function render(now) {
   const elapsed = (now - start) / 1000;
   buf32.fill(0xFF000000);
+  zBuf.fill(1e9);
   if (!dragging) rotY += 0.0085;
   rotX += (targetRotX - rotX) * 0.1; burst *= 0.93;
 
   const zoomWave = elapsed > 2.2 ? 1 + Math.sin((elapsed - 2.2) * 0.45) * 0.12 : 1;
-  const baseScale = (W < 600 ? cols / 98 : Math.min(cols, rows) / 88) * zoomWave;
+  const baseScale = (W < 600 ? cols / 70 : Math.min(cols, rows) / 88) * zoomWave;
   const cx = cols >> 1, cy = (rows * 0.34) | 0, fov = 140;
   const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
-  const zBuf = new Float32Array(cols * rows);
-  zBuf.fill(1e9);
-
-  function plot3D(x0, y0, z0, h, s, l) {
+  function plot3D(x0, y0, z0, c32) {
     const x1 = x0 * cosY - z0 * sinY, z1 = z0 * cosY + x0 * sinY;
     const y2 = y0 * cosX - z1 * sinX, z2 = z1 * cosX + y0 * sinX;
     const persp = fov / (fov + z2 + 65);
     const gx = (cx + x1 * persp) | 0, gy = (cy + y2 * persp) | 0;
     if (gx >= 1 && gx < cols - 2 && gy >= 1 && gy < rows - 2) {
-      const shade = Math.max(0.55, Math.min(1.18, (80 - z2) / 90));
-      const c32 = hslToAbgr(h, s, Math.min(95, (l * shade) | 0));
-      for (let dy = 0; dy <= 1; dy++) {
-        const rowIdx = (gy + dy) * cols + gx;
-        for (let dx = 0; dx <= 1; dx++) {
-          const idx = rowIdx + dx, zOff = z2 + dx + dy;
-          if (zOff < zBuf[idx]) { zBuf[idx] = zOff; buf32[idx] = c32; }
-        }
-      }
+      const r0 = gy * cols + gx, r1 = r0 + cols;
+      if (z2 < zBuf[r0]) { zBuf[r0] = z2; buf32[r0] = c32; }
+      if (z2 + 1 < zBuf[r0 + 1]) { zBuf[r0 + 1] = z2 + 1; buf32[r0 + 1] = c32; }
+      if (z2 + 1 < zBuf[r1]) { zBuf[r1] = z2 + 1; buf32[r1] = c32; }
+      if (z2 + 2 < zBuf[r1 + 1]) { zBuf[r1 + 1] = z2 + 2; buf32[r1 + 1] = c32; }
     }
   }
 
@@ -171,7 +168,10 @@ function render(now) {
     const p = pts[i], prog = (elapsed - p.delay) / 1.3;
     if (prog <= 0) continue;
     const t = prog > 1 ? 1 : prog, ease = 1 - (1 - t) * (1 - t) * (1 - t), exp = 1 + burst * 0.9;
-    plot3D((p.sx + (p.tx - p.sx) * ease) * baseScale * exp, (p.sy + (p.ty - p.sy) * ease) * baseScale * exp, (p.sz + (p.tz - p.sz) * ease) * baseScale * exp, p.h, p.s, p.l);
+    const z0 = (p.sz + (p.tz - p.sz) * ease) * baseScale * exp;
+    const x0 = (p.sx + (p.tx - p.sx) * ease) * baseScale * exp;
+    const z1 = z0 * cosY + x0 * sinY;
+    plot3D(x0, (p.sy + (p.ty - p.sy) * ease) * baseScale * exp, z0, z1 < 0 ? p.cFront : p.cBack);
   }
 
   if (elapsed > 0.6) {
@@ -179,7 +179,7 @@ function render(now) {
     const bx = Math.cos(orbitA) * 19 * baseScale, bz = Math.sin(orbitA) * 19 * baseScale, by = (-28 + Math.sin(elapsed * 3) * 2.5) * baseScale * bProg;
     for (let i = 0; i < bPts.length; i++) {
       const bp = bPts[i], wa = bp.side * flap;
-      plot3D(bx + bp.wx * Math.cos(wa) * baseScale * 0.42, by + bp.wy * baseScale * 0.42, bz + Math.abs(bp.wx) * Math.sin(wa) * baseScale * 0.42, bp.h, bp.s, bp.l);
+      plot3D(bx + bp.wx * Math.cos(wa) * baseScale * 0.42, by + bp.wy * baseScale * 0.42, bz + Math.abs(bp.wx) * Math.sin(wa) * baseScale * 0.42, bp.c32);
     }
   }
 
